@@ -4,7 +4,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bifold A4 – 3D Mockup</title>
+<title>Ing Gelingan: The Pampanga Battle of the Bands</title>
 <style>
 :root{--bg:#eceae6;--panel:#fff;--ink:#1d1d1b;--line:#d9d6cf;--acc:#2f5bea;--paper:#fbfaf7;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -35,22 +35,21 @@ body{background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system
 .ctrl{background:var(--panel);border-top:1px solid var(--line);padding:12px 16px 14px;display:flex;gap:12px;align-items:center}
 input[type=range]{flex:1;min-width:0;accent-color:var(--acc);height:28px}
 button{font:inherit;color:#fff;background:var(--acc);border:0;border-radius:8px;padding:8px 16px;min-height:40px;min-width:84px;cursor:pointer}
-.hint{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:12px;opacity:.6;pointer-events:none;transition:opacity .6s}
+.title{margin:0;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0;text-align:center;font-size:clamp(14px,4vw,22px);font-weight:800;letter-spacing:.04em;line-height:1.25;text-wrap:balance}
 .rd{position:fixed;inset:0;background:rgba(10,10,12,.97);z-index:50;display:none;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none;color:#fff}
 .rd.on{display:block}
 .rd img{position:absolute;left:50%;top:50%;max-width:100%;max-height:100%;transform-origin:center;will-change:transform;pointer-events:none;-webkit-user-drag:none}
 .rd img.snap{transition:transform .22s ease}
 .rd button{min-width:0;width:44px;height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:1}
 .rd-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 14px;background:linear-gradient(rgba(0,0,0,.6),transparent);font-weight:600}
-.rd .nav{position:absolute;top:50%;margin-top:-22px}
-.rd .prev{left:10px}.rd .next{right:10px}
-.rd-cap{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:12px;opacity:.7;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
-@media (hover:none){.rd .nav{display:none}}
+.rd-bar{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.rd-bar button{width:48px;height:48px;font-size:26px}
+.rd-cap{flex:1;text-align:center;font-size:12px;opacity:.75}
 </style>
 </head>
 <body>
+<h1 class="title">ING GELINGAN: THE PAMPANGA BATTLE OF THE BANDS</h1>
 <div class="stage" id="stage">
-  <div class="hint" id="hint">Tap a page to zoom · drag to turn</div>
   <div class="scene" id="scene">
     <div class="book" id="book">
       <div class="base">
@@ -74,9 +73,11 @@ button{font:inherit;color:#fff;background:var(--acc);border:0;border-radius:8px;
 <div class="rd" id="rd" aria-hidden="true">
   <img id="rdImg" alt="">
   <div class="rd-top"><span id="rdTitle"></span><button id="rdClose" aria-label="Close">✕</button></div>
-  <button class="nav prev" id="rdPrev" aria-label="Previous page">‹</button>
-  <button class="nav next" id="rdNext" aria-label="Next page">›</button>
-  <div class="rd-cap">Pinch or double-tap to zoom · swipe to change page</div>
+  <div class="rd-bar">
+    <button id="rdPrev" aria-label="Previous page">‹</button>
+    <span class="rd-cap">Pinch or double-tap to zoom</span>
+    <button id="rdNext" aria-label="Next page">›</button>
+  </div>
 </div>
 
 <script>
@@ -94,7 +95,7 @@ var IMAGES = {
       book=document.getElementById('book'),cover=document.getElementById('cover'),
       range=document.getElementById('open'),toggle=document.getElementById('toggle'),
       root=document.documentElement;
-  var S={open:0,rx:0,ry:0},W=200,raf=0;
+  var S={open:0,rx:0,ry:0},W=200,K=1,raf=0;
 
   var SRC={};
   function setImage(k,url){
@@ -109,7 +110,8 @@ var IMAGES = {
 
   function fit(){
     var r=stage.getBoundingClientRect();
-    W=Math.max(80,Math.min(r.width*0.46,r.height*0.84*(148.5/210)));
+    W=Math.max(80,Math.min(r.width*0.46,r.height*0.78*(148.5/210)));
+    K=Math.max(1,Math.min(2,r.width*0.88/W,r.height*0.84/(W*210/148.5)));
     root.style.setProperty('--w',W+'px');
     root.style.setProperty('--h',(W*210/148.5)+'px');
     apply();
@@ -117,7 +119,7 @@ var IMAGES = {
   function apply(){
     book.style.transform='translateX('+(W/2*S.open/180)+'px)';
     cover.style.transform='translateZ(1.5px) rotateY('+(-S.open)+'deg)';
-    scene.style.transform='rotateX('+S.rx+'deg) rotateY('+S.ry+'deg)';
+    scene.style.transform='rotateX('+S.rx+'deg) rotateY('+S.ry+'deg) scale('+(1+(K-1)*(1-S.open/180))+')';
     range.value=S.open;
     toggle.textContent=S.open>90?'Close':'Open';
   }
@@ -144,7 +146,7 @@ var IMAGES = {
   });
   stage.addEventListener('pointermove',function(e){
     if(!drag)return;
-    if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8){tap.m=true;hideHint()}
+    if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8){tap.m=true}
     S.ry+=(e.clientX-drag.x)*0.45;
     drag={x:e.clientX,y:e.clientY};
     apply();
@@ -152,8 +154,7 @@ var IMAGES = {
   function end(){drag=null;tap=null}
   function up(e){
     if(tap&&!tap.m&&performance.now()-tap.t<400){
-      var el=document.elementFromPoint(e.clientX,e.clientY),f=el&&el.closest&&el.closest('.face');
-      openReader(f?f.dataset.k:guess(e.clientX));
+      openReader();
     }
     end();
   }
@@ -161,9 +162,6 @@ var IMAGES = {
   stage.addEventListener('pointercancel',end);
 
   /* ---------- fullscreen reader (zoom) ---------- */
-  var hint=document.getElementById('hint');
-  function hideHint(){hint.style.opacity=0}
-  setTimeout(hideHint,6000);
 
   var ORDER=['front','il','ir','back'],
       NAMES={front:'Front cover',il:'Inside left',ir:'Inside right',back:'Back cover'},
@@ -172,11 +170,6 @@ var IMAGES = {
       R={s:1,x:0,y:0},pts={},pinch=null,g=null,lastTap=0,cur=null;
 
   function pages(){return ORDER.filter(function(k){return SRC[k]})}
-  function guess(x){
-    var n=((S.ry%360)+360)%360,front=n<90||n>270,left=x<stage.getBoundingClientRect().width/2;
-    if(S.open<90)return front?'front':'back';
-    return front?(left?'il':'ir'):(left?'back':'front');
-  }
   function clamp(){
     var w=rdImg.offsetWidth*R.s,h=rdImg.offsetHeight*R.s,
         mx=Math.max(0,(w-rd.clientWidth)/2),my=Math.max(0,(h-rd.clientHeight)/2);
@@ -207,9 +200,9 @@ var IMAGES = {
     rdImg.classList.add('snap');R.x=0;R.y=0;draw();
     setTimeout(function(){rdImg.classList.remove('snap')},260);
   }
-  function openReader(k){
-    if(!k||!SRC[k])return;
-    hideHint();
+  function openReader(){
+    var list=pages(),k=list[0];
+    if(!k)return;
     show(k);rd.classList.add('on');rd.setAttribute('aria-hidden','false');
   }
   function closeReader(){rd.classList.remove('on');rd.setAttribute('aria-hidden','true');pts={};pinch=null;g=null}
