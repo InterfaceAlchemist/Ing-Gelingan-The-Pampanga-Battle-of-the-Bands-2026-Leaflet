@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Battle of the Bands 2026 - Mockup</title>
+<style>
+:root{--bg:#eceae6;--panel:#fff;--ink:#1d1d1b;--line:#d9d6cf;--acc:#2f5bea;--paper:#fbfaf7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16171a;--panel:#1f2024;--ink:#f1f0ec;--line:#33353a;--acc:#7c9bff;--paper:#e9e7e1}}
+:root[data-theme="dark"]{--bg:#16171a;--panel:#1f2024;--ink:#f1f0ec;--line:#33353a;--acc:#7c9bff;--paper:#e9e7e1}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.stage{flex:1;min-height:0;position:relative;perspective:1800px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.scene,.book,.base,.cover{position:absolute;transform-style:preserve-3d}
+.scene{inset:0}
+.book,.base,.cover{width:var(--w);height:var(--h)}
+.book{left:calc(50% - var(--w)/2);top:calc(50% - var(--h)/2)}
+.base,.cover{left:0;top:0}
+.cover{transform-origin:left center}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper) center/cover no-repeat;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.face::after{content:attr(data-label);color:#8a867c;font-weight:600;font-size:calc(var(--w)*.07);text-align:center;padding:8px;border:2px dashed #b9b5aa;border-radius:8px}
+.face.has::after{display:none}
+.face::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1}
+.f-ir{transform:translateZ(.5px)}
+.f-ir::before{background:linear-gradient(to right,rgba(0,0,0,.22),transparent 14%)}
+.f-back{transform:rotateY(180deg) translateZ(.5px)}
+.f-front{transform:translateZ(.5px)}
+.f-front::before{background:linear-gradient(to right,rgba(0,0,0,.12),transparent 6%)}
+.f-il{transform:rotateY(180deg) translateZ(.5px)}
+.f-il::before{background:linear-gradient(to left,rgba(0,0,0,.22),transparent 14%)}
+.floor{position:absolute;left:12%;right:12%;bottom:6%;height:22px;background:radial-gradient(ellipse at center,rgba(0,0,0,.28),transparent 70%);pointer-events:none;filter:blur(4px)}
+.ctrl{background:var(--panel);border-top:1px solid var(--line);padding:12px 16px 14px;display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;min-width:0;accent-color:var(--acc);height:28px}
+button{font:inherit;color:#fff;background:var(--acc);border:0;border-radius:8px;padding:8px 16px;min-height:40px;min-width:84px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="scene" id="scene">
+    <div class="book" id="book">
+      <div class="base">
+        <div class="face f-ir" data-k="ir" data-label="Inside right"></div>
+        <div class="face f-back" data-k="back" data-label="Back"></div>
+      </div>
+      <div class="cover" id="cover">
+        <div class="face f-front" data-k="front" data-label="Front cover"></div>
+        <div class="face f-il" data-k="il" data-label="Inside left"></div>
+      </div>
+    </div>
+  </div>
+  <div class="floor"></div>
+</div>
+
+<div class="ctrl">
+  <button id="toggle">Open</button>
+  <input type="range" id="open" min="0" max="180" value="0" aria-label="Fold">
+</div>
+
+<script>
+/* ===== SET YOUR IMAGES HERE (A5 portrait, e.g. 1748 x 2480 px) ===== */
+var IMAGES = {
+  front: "/images/front.jpg",        // front cover
+  il:    "/images/inside-left.jpg",  // inside left
+  ir:    "/images/inside-right.jpg", // inside right
+  back:  "/images/back.jpg"          // back cover
+};
+/* =================================================================== */
+
+(function(){
+  var stage=document.getElementById('stage'),scene=document.getElementById('scene'),
+      book=document.getElementById('book'),cover=document.getElementById('cover'),
+      range=document.getElementById('open'),toggle=document.getElementById('toggle'),
+      root=document.documentElement;
+  var S={open:0,rx:0,ry:0},W=200,raf=0;
+
+  function setImage(k,url){
+    var f=document.querySelector('.face[data-k="'+k+'"]');
+    if(!f)return;
+    if(url){f.style.backgroundImage='url("'+url+'")';f.classList.add('has')}
+    else{f.style.backgroundImage='';f.classList.remove('has')}
+  }
+  window.setBifoldImage=setImage;
+  for(var k in IMAGES)setImage(k,IMAGES[k]);
+
+  function fit(){
+    var r=stage.getBoundingClientRect();
+    W=Math.max(80,Math.min(r.width*0.46,r.height*0.84*(148.5/210)));
+    root.style.setProperty('--w',W+'px');
+    root.style.setProperty('--h',(W*210/148.5)+'px');
+    apply();
+  }
+  function apply(){
+    book.style.transform='translateX('+(W/2*S.open/180)+'px)';
+    cover.style.transform='translateZ(1.5px) rotateY('+(-S.open)+'deg)';
+    scene.style.transform='rotateX('+S.rx+'deg) rotateY('+S.ry+'deg)';
+    range.value=S.open;
+    toggle.textContent=S.open>90?'Close':'Open';
+  }
+  function tween(to,ms){
+    cancelAnimationFrame(raf);
+    var from=S.open,t0=performance.now();
+    ms=ms||1100;
+    (function step(now){
+      var p=Math.min(1,(now-t0)/ms),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+      S.open=from+(to-from)*e;
+      apply();
+      if(p<1)raf=requestAnimationFrame(step);
+    })(t0);
+  }
+
+  range.addEventListener('input',function(){cancelAnimationFrame(raf);S.open=+range.value;apply()});
+  toggle.addEventListener('click',function(){tween(S.open>90?0:180)});
+
+  var drag=null;
+  stage.addEventListener('pointerdown',function(e){
+    drag={x:e.clientX,y:e.clientY};
+    try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  stage.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    S.ry+=(e.clientX-drag.x)*0.45;
+    drag={x:e.clientX,y:e.clientY};
+    apply();
+  });
+  function end(){drag=null}
+  stage.addEventListener('pointerup',end);
+  stage.addEventListener('pointercancel',end);
+
+  window.addEventListener('resize',fit);
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(stage);
+  fit();
+})();
+</script>
+</body>
+</html>
